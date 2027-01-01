@@ -1,6 +1,6 @@
 # Contributing to TexCode
 
-Thanks for helping improve TexCode. The project is a Windows-only desktop editor built with Tauri, Rust, TypeScript and (for the optional AI server) Go.
+Thanks for helping improve TexCode. The project is a Windows-only desktop editor built with Tauri, Rust and TypeScript.
 
 ## Quick Start
 
@@ -31,13 +31,6 @@ npm run build
 cargo check --workspace
 ```
 
-To exercise the Go agent server:
-
-```powershell
-Set-Location texcodeai\texcode-server
-go build -tags fts5 -o texcode-server.exe ./cmd/server
-```
-
 A full installer build is available with `npm run tauri build`. It requires Rust's MSVC toolchain and Visual Studio Build Tools. TypeScript typechecking, Prettier and ESLint are not currently clean in the inherited codebase and are not required gates.
 
 ## Code Guidelines
@@ -56,13 +49,6 @@ A full installer build is available with `npm run tauri build`. It requires Rust
 - Keep the desktop crate Windows-only. The build fails fast on non-Windows targets.
 - Workspace crates use the `texcode-*` name and live under `crates/`.
 
-### Go agent server
-
-- Location: `texcodeai/texcode-server`.
-- Build with `go build -tags fts5 -o texcode-server.exe ./cmd/server`.
-- Keep it local-first: no required account or hosted backend; provider credentials come only from the process environment (`TEXCODE_PROVIDER_<PROVIDER>_KEY` / `_BASE_URL` / `_AUTH`).
-- cgo is required for SQLite, so a C compiler (MinGW-w64) must be available on Windows.
-
 ### General
 
 - Do not add macOS/Linux build targets, bundles, signing steps or hosted infrastructure tied to the upstream project.
@@ -73,7 +59,6 @@ A full installer build is available with `npm run tauri build`. It requires Rust
 
 - `src/vs/` — TypeScript workbench and Monaco editor integration.
 - `src-tauri/` — Rust desktop shell, commands and Windows configuration.
-- `texcodeai/texcode-server/` — Go local agent server.
 - `crates/` — Rust support crates (`texcode-*`).
 - `texcode-extension-sdk/` and `extensions-rust/` — extension SDK and built-in language extensions.
 - `ARCHITECTURE.md` — How the VS Code architecture maps to Tauri.

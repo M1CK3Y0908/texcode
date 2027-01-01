@@ -74,7 +74,7 @@ export class ToggleAuxiliaryBarAction extends Action2 {
 				icon: closeIcon,
 				mnemonicTitle: localize(
 					{ key: 'miCloseSecondarySideBar', comment: ['&& denotes a mnemonic'] },
-					'&&TexCode'
+					'&&Hide Secondary Side Bar'
 				)
 			},
 			icon: closeIcon,

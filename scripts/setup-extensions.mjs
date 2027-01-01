@@ -15,6 +15,20 @@ const EXTENSIONS_DIR = join(ROOT, 'extensions');
 const VSCODE_VERSION = '1.115.0';
 const ARCHIVE_URL = `https://update.code.visualstudio.com/${VSCODE_VERSION}/win32-x64-archive/stable`;
 
+// AI-only extensions shipped in the upstream VS Code catalog. TexCode does not
+// include AI features, so keep them out of the local built-in catalog.
+const EXCLUDED_EXTENSIONS = new Set([
+	'copilot',
+	'TypeScriptTeam.jsts-chat-features',
+	'prompt-basics',
+]);
+
+function removeExcludedExtensions() {
+	for (const name of EXCLUDED_EXTENSIONS) {
+		rmSync(join(EXTENSIONS_DIR, name), { recursive: true, force: true });
+	}
+}
+
 function directories(path) {
 	if (!existsSync(path)) {
 		return [];
@@ -29,8 +43,12 @@ function hasExtensionCatalog(path) {
 function copyCatalog(source) {
 	mkdirSync(EXTENSIONS_DIR, { recursive: true });
 	for (const entry of readdirSync(source)) {
+		if (EXCLUDED_EXTENSIONS.has(entry)) {
+			continue;
+		}
 		cpSync(join(source, entry), join(EXTENSIONS_DIR, entry), { recursive: true, force: true });
 	}
+	removeExcludedExtensions();
 	console.log(`Copied ${readdirSync(EXTENSIONS_DIR).length} built-in extensions from ${source}`);
 }
 
@@ -95,6 +113,7 @@ async function downloadCatalog() {
 }
 
 if (hasExtensionCatalog(EXTENSIONS_DIR)) {
+	removeExcludedExtensions();
 	console.log(`extensions/ already populated (${directories(EXTENSIONS_DIR).length} entries); skipping.`);
 	process.exit(0);
 }

@@ -46,8 +46,7 @@ import {
 	VIEWLET_ID,
 	ViewMode,
 	VIEW_ID,
-	DEFAULT_MAX_SEARCH_RESULTS,
-	SemanticSearchBehavior
+	DEFAULT_MAX_SEARCH_RESULTS
 } from '../../../services/search/common/search.js';
 import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
 import { assertType } from '../../../../base/common/types.js';
@@ -581,30 +580,6 @@ configurationRegistry.registerConfiguration({
 				'Show notebook editor rich content results for closed notebooks. Please refresh your search results after changing this setting.'
 			),
 			default: false
-		},
-		'search.searchView.semanticSearchBehavior': {
-			type: 'string',
-			description: nls.localize(
-				'search.searchView.semanticSearchBehavior',
-				'Controls the behavior of the semantic search results displayed in the Search view.'
-			),
-			enum: [SemanticSearchBehavior.Manual, SemanticSearchBehavior.RunOnEmpty, SemanticSearchBehavior.Auto],
-			default: SemanticSearchBehavior.Manual,
-			enumDescriptions: [
-				nls.localize(
-					'search.searchView.semanticSearchBehavior.manual',
-					'Only request semantic search results manually.'
-				),
-				nls.localize(
-					'search.searchView.semanticSearchBehavior.runOnEmpty',
-					'Request semantic results automatically only when text search results are empty.'
-				),
-				nls.localize(
-					'search.searchView.semanticSearchBehavior.auto',
-					'Request semantic results automatically with every search.'
-				)
-			],
-			tags: ['preview']
 		},
 		'search.searchView.keywordSuggestions': {
 			type: 'boolean',

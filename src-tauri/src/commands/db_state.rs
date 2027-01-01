@@ -13,8 +13,8 @@ impl TexCodeDbState {
         Self { db: Mutex::new(db) }
     }
 
-    /// Borrow the database directly. Used by chat-session storage,
-    /// which needs a guard rather than a single-shot query helper.
+    /// Borrow the database directly for operations that need a guard rather
+    /// than a single-shot query helper.
     pub fn lock_db(
         &self,
     ) -> Result<

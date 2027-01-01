@@ -9,6 +9,13 @@ const extensionsDir = resolve(__dirname, '..', 'extensions');
 const metaOutputPath = resolve(__dirname, '..', 'extensions-meta.json');
 const jsOutputPath = resolve(__dirname, '..', 'public', 'builtin-extensions.js');
 
+// Do not expose AI-only VS Code extensions in TexCode's built-in catalog.
+const EXCLUDED_EXTENSIONS = new Set([
+  'copilot',
+  'TypeScriptTeam.jsts-chat-features',
+  'prompt-basics',
+]);
+
 function writeBuiltinExtensions(descriptors) {
   writeFileSync(metaOutputPath, JSON.stringify(descriptors, null, 2));
   console.log(`Wrote ${descriptors.length} extension descriptors to extensions-meta.json`);
@@ -37,6 +44,7 @@ const entries = readdirSync(extensionsDir);
 const descriptors = [];
 
 for (const dirName of entries) {
+  if (EXCLUDED_EXTENSIONS.has(dirName)) continue;
   // Skip the Node.js Git extension — TexCode uses its own Rust-native Git provider
   if (dirName === 'git') continue;
 

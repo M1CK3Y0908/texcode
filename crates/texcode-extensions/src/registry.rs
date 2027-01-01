@@ -146,6 +146,7 @@ impl ExtensionRegistry {
         for id in [
             "GitHub.copilot",
             "GitHub.copilot-chat",
+            "TypeScriptTeam.jsts-chat-features",
             "sswg.swift-lang",
             "vscode.github-authentication",
             "vscode.microsoft-authentication",

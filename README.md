@@ -13,7 +13,7 @@
 
 ---
 
-TexCode is a Windows-focused code editor with a Monaco workbench, integrated terminal, Git, extension support and a local AI coding agent. The desktop shell is written in Rust with [Tauri 2](https://tauri.app/); the renderer is TypeScript and Vite. It runs in the WebView2 runtime that ships with modern Windows instead of bundling a separate browser.
+TexCode is a Windows-focused code editor with a Monaco workbench, integrated terminal, Git, extension support. The desktop shell is written in Rust with [Tauri 2](https://tauri.app/); the renderer is TypeScript and Vite. It runs in the WebView2 runtime that ships with modern Windows instead of bundling a separate browser.
 
 > **Windows only.** This repository targets Windows 10/11 x64 (`x86_64-pc-windows-msvc`) and produces an NSIS installer. macOS and Linux source, bundles and CI targets have been removed. Shared TypeScript/Rust modules still contain their original cross-platform guards where they belong to the shared editor code; they are not supported build targets.
 
@@ -26,7 +26,6 @@ TexCode is a Windows-focused code editor with a Monaco workbench, integrated ter
 - Built-in themes and the optional VS Code extension catalog
 - Extension marketplace through the public [Open VSX](https://open-vsx.org/) registry
 - Local SQLite storage, settings and window-state persistence
-- Built-in AI agent with chat, inline diffs and tool execution; bring your own model provider
 - Rust/WASM extension runtime and extension host
 
 ## Requirements
@@ -41,8 +40,6 @@ For development and building on Windows:
   ```
 - Visual Studio 2022 Build Tools with **Desktop development with C++** and a Windows 10/11 SDK
 - Microsoft Edge WebView2 Runtime (included with Windows 11; the installer can bootstrap it on Windows 10)
-
-The optional AI agent server additionally needs **Go 1.26+** and a C compiler for cgo (`mattn/go-sqlite3`). A MinGW-w64 toolchain such as LLVM-MinGW on `PATH` is sufficient.
 
 ## Getting Started
 
@@ -63,7 +60,7 @@ The editor opens with a small built-in theme/extension fallback when the optiona
 npm run setup:full
 ```
 
-This looks for a local Windows VS Code installation and copies its built-in extensions into the git-ignored `extensions/` directory. If VS Code is not installed it downloads the Windows x64 archive for the pinned upstream version. The normal build does not require this step.
+This looks for a local Windows VS Code installation and copies its built-in extensions into the git-ignored `extensions/` directory. If VS Code is not installed it downloads the Windows x64 archive for the pinned upstream version. AI-only upstream extensions are excluded from the catalog. The normal build does not require this step.
 
 ### Build the Windows installer
 
@@ -85,29 +82,6 @@ To verify the Rust workspace without making an installer:
 ```powershell
 cargo check --workspace
 ```
-
-## AI Agent
-
-TexCode's assistant is local-first. There is no TexCode account, hosted agent service or identity provider in the request path:
-
-1. The editor starts `texcodeai\texcode-server\texcode-server.exe`, a Go process bound to `127.0.0.1` on a random free port.
-2. The server talks to the provider you configure and performs tool calls on this machine.
-3. Provider credentials reach the server only through its process environment and are never written to project config or sent to the webview.
-
-If the server binary is not built, the rest of the editor still works and the chat panel reports that it is disconnected.
-
-### Build the local agent server
-
-```powershell
-cd texcodeai\texcode-server
-go build -tags fts5 -o texcode-server.exe ./cmd/server
-```
-
-From a source checkout the desktop app finds this binary automatically. To use a build stored elsewhere, set `TEXCODE_SERVER_BIN` to its full path. See [`texcodeai/texcode-server/.env.example`](./texcodeai/texcode-server/.env.example) for the local server's `TEXCODE_*` settings.
-
-Provider and server settings use the `TEXCODE_` prefix (for example `TEXCODE_PROVIDER_OPENAI_KEY`, `TEXCODE_SERVER_BIN`, `TEXCODE_HOME`).
-
-> **Security:** the agent executes shell commands and edits files as your user. Its default `127.0.0.1` bind is intentional. Do not widen `TEXCODE_BIND_ADDR` or set `TEXCODE_ALLOW_UNAUTHENTICATED=1` unless you understand that anyone who can reach the port can execute commands on the machine.
 
 ## Extensions and updates
 
@@ -135,9 +109,8 @@ TexCode maps the VS Code Electron architecture onto Tauri:
 texcode/
 ├── src/                     # TypeScript workbench (Monaco editor, panels, services)
 ├── src-tauri/               # Rust desktop backend and Tauri configuration
-│   └── src/commands/        # fs, terminal, git, search, agent, extensions, ...
-├── crates/                  # Rust support crates (texcode-*): agent, context, git, LSP, ...
-├── texcodeai/texcode-server # Go local AI agent server
+│   └── src/commands/        # fs, terminal, git, search, extensions, ...
+├── crates/                  # Rust support crates (texcode-*): git, LSP, terminal, ...
 ├── texcode-extension-sdk/   # Rust/WASM extension SDK
 ├── extensions-rust/         # Built-in language extensions
 ├── scripts/                 # Windows build, metadata and post-build scripts
@@ -156,7 +129,6 @@ texcode/
 | File watching | `notify` |
 | Search / context | dashmap, rayon, regex, SQLite via rusqlite |
 | Extension registry | Open VSX |
-| Agent server | Go, loopback HTTP/WebSocket ([`texcodeai/texcode-server`](./texcodeai/texcode-server)) |
 
 For more detail, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
@@ -167,13 +139,6 @@ Contributions are welcome. Open an issue or pull request at [M1CK3Y0908/texcode]
 ```powershell
 npm run build
 cargo check --workspace
-```
-
-When changing the agent server:
-
-```powershell
-cd texcodeai\texcode-server
-go build -tags fts5 -o texcode-server.exe ./cmd/server
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for coding guidelines.

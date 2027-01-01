@@ -421,21 +421,6 @@ export const AuxiliaryBarMaximizedContext = new RawContextKey<boolean>(
 
 //#endregion
 
-//#region < --- TexCode --- >
-
-export const ActiveTexCodeContext = new RawContextKey<string>(
-	'activeTexCode',
-	'',
-	localize('activeTexCode', 'The identifier of the active TexCode view')
-);
-export const TexCodeFocusContext = new RawContextKey<boolean>(
-	'texcodeFocus',
-	false,
-	localize('texcodeFocus', 'Whether the TexCode part has keyboard focus')
-);
-
-//#endregion
-
 //#region < --- Panel --- >
 
 export const ActivePanelContext = new RawContextKey<string>(

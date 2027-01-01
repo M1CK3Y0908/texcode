@@ -27,7 +27,6 @@ Renderer Process             →       Tauri Webview (frontend TS)
 
 Shared Process               →       Rust service layer
 Extension Host               →       Sidecar process (in progress)
-(none in VSCode)             →       Agent server (Go), sidecar on loopback
 ```
 
 ## VSCode Layering (Preserved)
@@ -124,8 +123,8 @@ Extension Host               →       Sidecar process (in progress)
 |---|---|---|
 | `browser/layout` | Reuse with mods | Done |
 | `browser/parts` (8 Parts) | Reuse with mods | Done |
-| `contrib/` (92 features) | Incremental port | Partial |
-| `services/` (90 services) | Incremental port | Partial |
+| `contrib/` (feature contributions) | Incremental port | Partial |
+| `services/` (workbench services) | Incremental port | Partial |
 | `api/` (Extension host) | Port | In progress |
 
 ### code/ (Application Entry)
@@ -138,10 +137,10 @@ Extension Host               →       Sidecar process (in progress)
 
 All Tauri commands are registered in `src-tauri/src/lib.rs`. The table below
 covers the modules most central to this doc's architecture story — the
-command surface has grown well past what fits here (MCP client, hooks, LSP
-management, WASM extensions, remote development, browser automation, DAP,
-orchestration, and more all live in `src-tauri/src/commands/` too). `lib.rs`
-is the source of truth for the full, current list.
+command surface has grown well past what fits here (LSP management, WASM
+extensions, remote development, DAP, and more all live in
+`src-tauri/src/commands/` too). `lib.rs` is the source of truth for the full,
+current list.
 
 | Module | Commands |
 |---|---|
@@ -156,52 +155,3 @@ is the source of truth for the full, current list.
 | **network** | `proxy_request`, `proxy_request_full` |
 | **debug** | `debug_spawn_adapter`, `debug_send`, `debug_kill`, `debug_list_adapters` |
 | **tasks** | `task_spawn`, `task_kill`, `task_list` |
-| **server** | `server_endpoint`, `server_restart` |
-| **providers** | `providers_catalog`, `providers_status`, `providers_save`, `providers_delete`, `providers_set_cli_auth`, `providers_set_enabled`, `providers_detect_cli`, `providers_detect_local`, `providers_list_models`, `accounts_list`, `accounts_connect`, `accounts_disconnect` |
-| **auth** | `auth_get_session`, `auth_get_usage` — all local-only; see [Agent Server](#agent-server) |
-
-## Agent Server
-
-TexCode has no account system and no hosted backend. The AI agent runs against
-a second process, `texcodeai/texcode-server` (Go), that the Tauri backend spawns
-as a child on launch and stops on exit (`src-tauri/src/server.rs`):
-
-- Bound to `127.0.0.1` on a random free port, chosen with
-  `TcpListener::bind("127.0.0.1:0")` and released for the child to claim.
-  There is no auth provider to talk to — every request is handled as the
-  local user (`internal/auth.DevUserMiddleware`) — so the server refuses to
-  serve a non-loopback `TEXCODE_BIND_ADDR` unless `TEXCODE_ALLOW_UNAUTHENTICATED=1`
-  is set explicitly, since it executes shell commands and edits files on the
-  caller's behalf. Started with `TEXCODE_NO_AUTH=1`, which separately disables
-  plan/credit metering (`internal/plan.Metered`) since the user is paying
-  their provider directly.
-- Provider credentials are resolved by `src-tauri/src/commands/providers.rs`
-  — a key from Settings, then an environment variable, then an opt-in
-  Claude Code / Codex CLI login, then a keyless local model server — and
-  passed to the child through its process environment as
-  `TEXCODE_PROVIDER_<PROVIDER>_KEY` / `_BASE_URL` / `_AUTH`. Credentials are
-  never written to a config file and never sent to the webview.
-- A connected Claude Code login does not currently give working Claude
-  access: Anthropic authenticates the token but has been observed to decline
-  the request with a contentless `429` (no `retry-after`, no
-  `anthropic-ratelimit-*` headers) because the credential is issued for the
-  Claude Code CLI and Anthropic does not appear to accept it from other
-  clients. See `subscriptionAuthHint` in `internal/ai/anthropic.go`. An
-  Anthropic API key, OpenRouter, or a local model works reliably instead.
-- The workbench talks to it over HTTP/WebSocket on loopback; `server_endpoint`
-  reports the resolved `ws://`/`http://` URLs, `server_restart` restarts it
-  after credentials change.
-- Anthropic is called through its native Messages API
-  (`texcodeai/texcode-server/internal/ai/anthropic.go`, `/v1/messages`); every
-  other configured provider is treated as OpenAI-compatible
-  (`internal/ai/client.go`, `/chat/completions`).
-- `auth.rs` on the Rust side hands the workbench a synthetic local session
-  (no token, no remote identity) so chat UI written against a login flow
-  needs no special "logged out" case.
-
-Two Rust crates support the agent rather than running inside the Go process:
-`crates/texcode-agent` is the local tool executor (file edits, shell commands,
-git, search), and `crates/texcode-context` is the context/indexing engine
-(chunking, embeddings, BM25 search) used to build what gets sent to the
-model — on-device by default, with an optional remote index behind
-`TEXCODE_CLOUD_API` when the user points it at a service they run.

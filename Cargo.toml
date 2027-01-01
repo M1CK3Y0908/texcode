@@ -20,8 +20,6 @@ members = [
   "crates/texcode-profiles",
   "crates/texcode-auth",
   "crates/texcode-textmate",
-  "crates/texcode-agent",
-  "crates/texcode-context",
   "src-tauri",
   "texcode-extension-sdk",
 ]
@@ -38,7 +36,6 @@ repository = "https://github.com/M1CK3Y0908/texcode"
 # Internal crates
 texcode-text = { path = "crates/texcode-text" }
 texcode-theme = { path = "crates/texcode-theme" }
-texcode-context = { path = "crates/texcode-context" }
 
 # Core
 tokio = { version = "1", features = ["full"] }

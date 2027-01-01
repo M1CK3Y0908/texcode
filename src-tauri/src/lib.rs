@@ -3,9 +3,7 @@ compile_error!("TexCode supports Windows only.");
 
 mod app_dirs;
 mod commands;
-mod server;
 
-use commands::auth::AuthState;
 use commands::db_state::TexCodeDbState;
 use commands::debug::{DapClientStore, DebugAdapterStore};
 use commands::ext_host::ExtensionPlatformSupervisor;
@@ -13,7 +11,6 @@ use commands::extension_diagnostics::ExtensionDiagnosticsStore;
 use commands::extension_wasm::WasmExtensionRuntime;
 use commands::index::IndexStore;
 use commands::lsp::LspState;
-use commands::orchestrate::OrchestrationStore;
 use commands::remote::RemoteManagerStore;
 use commands::settings::SettingsStore;
 use commands::storage::StorageDb;
@@ -25,7 +22,6 @@ use commands::window::restore_and_show;
 use std::sync::Arc;
 #[cfg(target_os = "macos")]
 use tauri::menu::{Menu, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
-use tauri::Listener;
 use tauri::Manager;
 
 #[cfg(target_os = "macos")]
@@ -441,20 +437,10 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     fix_macos_path();
 
-    // Load .env from project root (parent of src-tauri)
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let project_root = std::path::Path::new(manifest_dir)
-        .parent()
-        .unwrap_or(std::path::Path::new("."));
-    let env_path = project_root.join(".env");
-    if env_path.exists() {
-        dotenvy::from_path(&env_path).ok();
-    }
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
-        .manage(AuthState::new())
         .manage(UpdateManagerState::new())
         .manage(Arc::new(commands::extensions::MarketplaceClientState::new()))
         .manage(Arc::new(TerminalStore::new()))
@@ -462,12 +448,7 @@ pub fn run() {
         .manage(Arc::new(DapClientStore::new()))
         .manage(Arc::new(LspState::new()))
         .manage(Arc::new(TaskProcessStore::new()))
-        .manage(Arc::new(OrchestrationStore::new()))
         .manage(Arc::new(WatchStore::new()))
-        .manage(commands::browser::BrowserState::new())
-        .manage(commands::mcp::McpState::new())
-        .manage(commands::hooks::HooksState::default_global())
-        .manage(commands::next_gen_tools::CheckpointStore::new())
         .manage(Arc::new(IndexStore::new(false)))
         .manage(ExtensionPlatformSupervisor::new())
         .manage(ExtensionDiagnosticsStore::new())
@@ -671,10 +652,6 @@ pub fn run() {
             }
 
 
-            // Start the local agent server. Failure is non-fatal —
-            // the editor works without it, the chat panel just shows
-            // as disconnected.
-            server::initialize(app.handle());
             Ok(())
         })
         .on_menu_event(|app, event| {
@@ -687,25 +664,6 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            // AI Agent
-            commands::agent::agent_execute_tool,
-            // Local account, providers, and the local agent server
-            server::server_endpoint,
-            server::server_restart,
-            commands::providers_catalog,
-            commands::providers_status,
-            commands::providers_save,
-            commands::providers_delete,
-            commands::providers_set_cli_auth,
-            commands::providers_set_enabled,
-            commands::providers_detect_cli,
-            commands::providers_detect_local,
-            commands::providers_list_models,
-            commands::accounts_list,
-            commands::accounts_connect,
-            commands::accounts_disconnect,
-            commands::auth_get_session,
-            commands::auth_get_usage,
             // File system
             commands::read_file,
             commands::get_cwd,
@@ -797,16 +755,6 @@ pub fn run() {
             commands::storage_get,
             commands::storage_set,
             commands::storage_delete,
-            // Chat session persistence
-            commands::session_create,
-            commands::session_list,
-            commands::session_load,
-            commands::session_save_message,
-            commands::session_delete,
-            commands::session_search,
-            commands::session_update_title,
-            commands::session_pin,
-            commands::session_archive,
             // Layered settings
             commands::settings_get,
             commands::settings_update,
@@ -884,19 +832,6 @@ pub fn run() {
             commands::task_list,
             commands::tasks_detect,
             commands::tasks_parse_config,
-            // Orchestration
-            commands::orch_start,
-            commands::orch_add_tasks,
-            commands::orch_spawn_task,
-            commands::orch_cancel,
-            commands::orch_status,
-            commands::orch_get_ready_tasks,
-            commands::orch_get_handoffs,
-            commands::orch_list,
-            // Context formatting
-            commands::context_format::context_search_toon,
-            commands::context_format::format_diagnostics_toon,
-            commands::context_format::format_file_tree_toon,
             // File watching
             commands::watch_start,
             commands::watch_stop,
@@ -996,44 +931,6 @@ pub fn run() {
             commands::ext_api_call,
             // Menu i18n
             commands::update_menu_labels,
-            // Browser automation (native webview — zero extra memory)
-            commands::__browser_console_log,
-            commands::browser_navigate,
-            commands::browser_screenshot,
-            commands::browser_click,
-            commands::browser_type,
-            commands::browser_read,
-            commands::browser_scroll,
-            commands::browser_console,
-            commands::browser_eval,
-            commands::browser_close,
-            // MCP (Model Context Protocol) client
-            commands::mcp_list_servers,
-            commands::mcp_connect,
-            commands::mcp_disconnect,
-            commands::mcp_list_tools,
-            commands::mcp_call_tool,
-            commands::mcp_add_server,
-            commands::mcp_remove_server,
-            commands::mcp_reload_config,
-            // Hooks (lifecycle automation)
-            commands::hooks_list,
-            commands::hooks_trigger,
-            commands::hooks_reload,
-            commands::hooks_add,
-            commands::hooks_remove,
-            commands::hooks_toggle,
-            commands::hooks_test,
-            // Next-gen editing tools
-            commands::next_gen_tools::semantic_edit,
-            commands::next_gen_tools::multi_edit_file,
-            commands::next_gen_tools::understand_symbol,
-            commands::next_gen_tools::diff_preview,
-            commands::next_gen_tools::batch_read_files,
-            commands::next_gen_tools::context_search,
-            commands::next_gen_tools::checkpoint_create,
-            commands::next_gen_tools::checkpoint_rollback,
-            commands::next_gen_tools::analyze_error,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
@@ -1050,13 +947,6 @@ pub fn run() {
                 }
                 if let Some(supervisor) = app_handle.try_state::<ExtensionPlatformSupervisor>() {
                     let _ = supervisor.stop();
-                }
-                // Every other child-process owner is stopped explicitly here
-                // rather than left to Drop; the agent server needs the same
-                // treatment or it outlives the app and holds the state
-                // database locked against the next launch.
-                if let Some(server) = app_handle.try_state::<Arc<server::LocalServer>>() {
-                    server.shutdown();
                 }
             }
         });

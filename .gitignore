@@ -58,7 +58,6 @@ ehthumbs.db
 !.env.example
 *.pem
 aws-credentials.json
-texcodeai/aws-credentials.json
 
 # ── Tauri generated ──────────────────────────────────────────────────────────
 src-tauri/gen/
@@ -108,20 +107,6 @@ extensions-rust/css-language-extension/css-builtin.json
 extensions-rust/css-language-extension/src/css_data.rs
 extensions-meta.json
 public/builtin-extensions.js
-
-# ── Built Go agent server ────────────────────────────────────────────────────
-texcodeai/texcode-server/texcode-server.exe
-texcodeai/texcode-cli/target/
-texcodeai/texcode-agent/target/
-
-# ── TexCode ephemeral state (never commit) ─────────────────────────────────────
-# Memory, bench results, and other generated state live in ~/.texcode/.
-# Only .texcode/rules/ and .texcode/skills/ are meant to be committed.
-.texcode/*
-!.texcode/rules/
-!.texcode/skills/
-MEMORY.md
-.kilo/
 
 # Private — not part of the public app repo.
 # /texcode-web = marketing site + dashboard (Next.js)

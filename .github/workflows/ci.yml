@@ -54,21 +54,3 @@ jobs:
 
       - name: Check all Windows crates
         run: cargo check --workspace --target x86_64-pc-windows-msvc
-
-  agent-server:
-    name: Agent server build
-    runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: texcodeai/texcode-server
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: texcodeai/texcode-server/go.mod
-          cache-dependency-path: texcodeai/texcode-server/go.sum
-
-      - name: Build local agent server
-        run: go build -tags fts5 -o texcode-server.exe ./cmd/server

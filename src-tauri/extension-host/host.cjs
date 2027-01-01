@@ -5066,6 +5066,7 @@ if (process.env.TEXCODE_EXTENSION_HOST === 'true' && process.send) {
       'anysphere.cursor',
       'cursor.',
       'GitHub.copilot',
+      'TypeScriptTeam.jsts-chat-features',
       'sswg.swift-lang',
       'vscode.github-authentication',
       'vscode.microsoft-authentication',

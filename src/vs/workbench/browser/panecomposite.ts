@@ -207,9 +207,7 @@ export class PaneCompositeDescriptor extends CompositeDescriptor<PaneComposite> 
 export const Extensions = {
 	Viewlets: 'workbench.contributions.viewlets',
 	Panels: 'workbench.contributions.panels',
-	Auxiliary: 'workbench.contributions.auxiliary',
-	ChatBar: 'workbench.contributions.chatbar',
-	TexCode: 'workbench.contributions.texcode'
+	Auxiliary: 'workbench.contributions.auxiliary'
 };
 
 export class PaneCompositeRegistry extends CompositeRegistry<PaneComposite> {
@@ -245,5 +243,3 @@ export class PaneCompositeRegistry extends CompositeRegistry<PaneComposite> {
 Registry.add(Extensions.Viewlets, new PaneCompositeRegistry());
 Registry.add(Extensions.Panels, new PaneCompositeRegistry());
 Registry.add(Extensions.Auxiliary, new PaneCompositeRegistry());
-Registry.add(Extensions.ChatBar, new PaneCompositeRegistry());
-Registry.add(Extensions.TexCode, new PaneCompositeRegistry());
