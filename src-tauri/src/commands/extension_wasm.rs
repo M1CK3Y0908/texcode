@@ -478,7 +478,7 @@ mod wit_bindings {
 }
 
 use wit_bindings::texcode::extension::common_types as wit_types;
-use wit_bindings::TexCodeExtension;
+use wit_bindings::TexcodeExtension as TexCodeExtension;
 
 // ---------------------------------------------------------------------------
 // Host state — the data accessible to WASM extensions via host imports
