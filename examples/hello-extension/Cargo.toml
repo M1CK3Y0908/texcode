@@ -1,0 +1,10 @@
+[package]
+name = "hello-extension"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+texcode-extension-sdk = { path = "../../texcode-extension-sdk" }
+
+[lib]
+crate-type = ["cdylib"]
